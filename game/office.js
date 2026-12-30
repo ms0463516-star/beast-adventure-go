@@ -106,6 +106,12 @@ function advance(u,moves){
    case 'reroll':check(F.reroll(p));break;
    case 'prefs':check(ok(a,3,1));p.speed=a;p.mute=!!b;break;
    case 'look':check(ok(a,1)&&ok(b,2));p.rider=a;p.mount=b;break;
+   case 'grant':{
+    // Live-ops reward from config.json; each id can be claimed once.
+    check(typeof a==='string'&&a.length<=64&&Array.isArray(b)&&b.length===3&&b.every(v=>Number.isInteger(v)&&v>=0&&v<=100000));
+    p.liveOps??=[];check(!p.liveOps.includes(a));
+    p.liveOps.push(a);p.ticket=(p.ticket||0)+b[0];p.balance+=b[1];p.stamps+=b[2];break
+   }
    case 'dismiss':p.last=null;break;
    default:throw Error('無效的操作')
   }

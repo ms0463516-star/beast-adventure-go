@@ -1101,5 +1101,37 @@ function wake(){
  if(!document.hidden)frame=requestAnimationFrame(tick)
 }
 document.addEventListener('visibilitychange',wake);window.addEventListener('pagehide',save);window.addEventListener('pageshow',wake);
-boot();
+async function checkLiveOps(){
+ // 公告／維修／發獎勵：讀取同目錄 config.json，改那個檔案就能營運，不用重新打包。
+ try{
+  const res=await fetch('config.json?t='+Date.now(),{cache:'no-store'});
+  if(!res.ok)return;
+  const cfg=await res.json();
+  if(cfg.maintenance){
+   const el=document.createElement('div');
+   el.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#18162df2;color:#ffecad;text-align:center;padding:2rem;font-size:1.3rem;line-height:1.7';
+   el.innerHTML='<div><div style="font-size:3rem">🔧</div><b>維修中</b><p></p></div>';
+   el.querySelector('p').textContent=cfg.maintenanceText||'郵局維修中，稍後再來送信吧。';
+   document.body.append(el);return
+  }
+  let granted=[];
+  for(const reward of cfg.rewards||[]){
+   if(!reward?.id||(p.liveOps||[]).includes(reward.id))continue;
+   const ticket=reward.ticket|0,balance=reward.balance|0,stamps=reward.stamps|0;
+   moves.push(['grant',String(reward.id),[ticket,balance,stamps]]);
+   p.liveOps=[...(p.liveOps||[]),reward.id];p.ticket=(p.ticket||0)+ticket;p.balance+=balance;p.stamps+=stamps;
+   granted.push(reward.text||('獎勵：抽獎券 +'+ticket+'、金幣 +'+balance+(stamps?'、郵戳 +'+stamps:'')))
+  }
+  if(granted.length)save();
+  const ann=cfg.announcement;
+  const seen=readLocal('acorn12-announcement');
+  if(ann?.id&&seen!==ann.id){
+   writeLocal('acorn12-announcement',ann.id);
+   popup('notice',ann.title||'團長公告','<p class="ambient"></p>'+(granted.length?'<p class="ambient">'+granted.join('<br>')+'</p>':'')+btn('close','知道了','raised wide'));
+   modal.querySelector('.ambient').textContent=ann.text||''
+  }else if(granted.length)say(granted[0])
+ }catch{}
+}
+
+boot().then(checkLiveOps);
 })();

@@ -1,0 +1,10 @@
+{
+  "maintenance": false,
+  "maintenanceText": "郵局維修中，稍後再來送信吧。",
+  "announcement": {
+    "id": "welcome-2026-12-31",
+    "title": "團長公告",
+    "text": "歡迎來到橡果郵局！騎上萊恩、咪菇或茶茶，出發送信吧。遇到問題歡迎回報給團長。"
+  },
+  "rewards": []
+}

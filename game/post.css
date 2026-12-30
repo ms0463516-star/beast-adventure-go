@@ -143,3 +143,15 @@ summary{cursor:pointer;color:#603f2a}code{user-select:all;-webkit-user-select:al
 .sheet .prows,.sheet .maprow{transform-origin:50% 50%}
 @media(max-width:400px){.mapAction{font-size:.86rem}.mapAction .raised{min-height:2.82rem}.counter{font-variant-numeric:tabular-nums}.headbar{gap:.32rem}}
 @media(max-width:345px){.headbar .badgeMe canvas{width:1.8rem}.headbar .badgeMe{max-width:38%}.headbar .counter{font-size:.77rem}.headbar .counter .item,.headbar .counter .badgeArt{width:1.8rem;height:1.8rem}.badgeMe small{font-size:.7rem}.envelope .item{--size:2.35rem}.bossbar{width:72%}}
+
+/* 騎士與坐騎：換角色 */
+.lookbtn{position:absolute;bottom:4%;left:3%;z-index:2;background:linear-gradient(145deg,#2e7d74,#174a55);border:2px solid #14213a;border-radius:1rem;box-shadow:inset 0 1px #ffffff66,0 2px #101124aa;padding:.42rem .72rem;font-size:.98rem;line-height:1.25;text-align:left}
+.lookbtn small{display:block;font-size:.74rem;color:#ffe8a5;white-space:nowrap}
+.lookGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.55rem 0 .9rem}
+.lookGrid.two{grid-template-columns:repeat(2,1fr)}
+.lookGrid .pick{display:block;text-align:center;padding:.7rem .35rem}
+.lookGrid .pick b{font-size:1.08rem}
+.lookGrid .pick small{font-size:.8rem}
+@media(max-width:420px){.lookbtn{font-size:.9rem;padding:.36rem .58rem}.lookGrid{gap:.38rem}}
+.lookArt{display:block;height:5.2rem;width:auto;max-width:100%;object-fit:contain;margin:0 auto .25rem;filter:drop-shadow(0 3px 3px #7a4a2b33)}
+.lookGrid.two .lookArt{height:6.4rem}

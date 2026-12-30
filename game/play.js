@@ -219,11 +219,13 @@ const weapon=r=>F.weapons[r.weapon];
 const tag=(text,c='')=>'<b class="tag '+c+'">'+text+'</b>';
 const infoRank=()=>{
  const v=F.nextLevel(p);
- return '<div class="rankbar"><div><b>黑糖　Lv.'+F.rank(p.xp)+'</b><span>永久經驗　'+p.xp%100+' / 100</span></div><i><b style="width:'+p.xp%100+'%"></b></i><div><span>生命 '+v.max+'</span><span>攻擊 '+v.atk+'</span><span>防禦 '+v.def+'</span></div></div>'
+ return '<div class="rankbar"><div><b>'+mountName()+'　Lv.'+F.rank(p.xp)+'</b><span>永久經驗　'+p.xp%100+' / 100</span></div><i><b style="width:'+p.xp%100+'%"></b></i><div><span>生命 '+v.max+'</span><span>攻擊 '+v.atk+'</span><span>防禦 '+v.def+'</span></div></div>'
 };
 const previewMap=j=>{let i=j>6?j-6:j;return '<i class="photo '+(j>6?'newlands ':'')+'route'+j+'" style="background-position:'+(i?((i-1)%2*100)+'% '+(Math.floor((i-1)/2)*50)+'%' :'center')+'"></i>'};
 const petText=F.petText;
 const petName=i=>F.pals[i]?.[0]||'留空';
+const mountNames=F.mounts||['萊恩','咪菇','茶茶'],riderNames=F.riders||['男生','女生'];
+const mountName=()=>mountNames[p.mount]||mountNames[0];
 const petIcon=i=>i===-1?'<span class="emptyPet">＋</span>':face(i);
 function roles(person,index,action,disabled=false){
  const ids=[person.weapon,person.pal,person.aid];
@@ -339,7 +341,7 @@ function equipment(){
   html+=money(p.balance,p.stamps)+F.equip.map(([n,e,pic,,max],i)=>{const full=p.gear[i]>=max;return '<div class="parts">'+sprite(pic)+'<div><b>'+n+' Lv.'+p.gear[i]+'</b><small>'+e+'</small></div>'+btn('upgrade:'+i,full?'已滿級':sprite(0)+F.price(p,i),'minor','強化'+n,locked||full||p.balance<F.price(p,i))+'</div>'}).join('')+
   '<p class="hint">每 100 點永久經驗升一級。生命 +6、攻擊 +1，每升四級再加 1 點防禦。</p>'
  }
- popup('gear','黑糖的工坊',html+(locked?'<p class="hint">結算後就能換裝和升級。</p>':''))
+ popup('gear','騎士的工坊',html+(locked?'<p class="hint">結算後就能換裝和升級。</p>':''))
 }
 function album(){
  const history=Object.keys(p.records).map(k=>{let [route,days]=k.split('-').map(Number);return line(label({route,days}),'最遠 '+p.records[k].best+' 天'+(days?' · 送達 '+p.records[k].wins+' 次':''))}).join('');
@@ -354,7 +356,8 @@ function album(){
  popup('book','旅途圖鑑　'+count+' / '+total,tabs+html)
 }
 function guide(){
- popup('guide','黑糖的郵差手冊',
+ popup('guide','郵差手冊',
+ tip(3,'換角色與坐騎','主畫面左下「換角色」可切換男生／女生騎士與坐騎萊恩、咪菇、茶茶。武器由騎士拿，坐騎不拿武器；選擇會存進個人存檔。')+
  tip(3,'點郵局的三格配隊','選一把武器和一隻主寵。支援可以選不同的寵物，也能留空。儲存後再出發。換隊伍要等這趟結算，試招可隨時體驗不同搭配。')+
  tip(9,'一把武器，兩種流派','點武器格選流派。起手技自帶，平時能選流派專屬卡。神運可學神技，若還沒學到，打贏第二位和之後的非最終首領也會出現。選神技後它會取代原絕招，重複學習每層讓神技傷害再加 25%。')+
  tip(10,'想試完再選？','點郵局的試招，切換只看起手、加專屬卡、加上神技或加特效。加特效還會帶流星斬與溪水刃。打完可換另一流派比較傷害。試招固定打到第 3 回合或首領倒下。')+
@@ -362,7 +365,7 @@ function guide(){
  tip(4,'從初心森林出發','第一關共 20 天。通過後解鎖下一關。點郵路名稱可以重玩或挑戰極光無盡。')+
  tip(11,'每天一件隨機事件','80% 一般、10% 神運、5% 沒事、5% 災難。神運可選當前武器的神技或大量能力。災難只扣本局生命、能力或一層普通技能。每天固定有 25 點經驗。')+
  tip(4,'每隔 2～3 天遇敵','打贏和升級都能選一張卡，專屬卡隨武器變化。最後一戰取得的卡帶到下一趟。自動前進遇到選項或敵人會停下。')+
- tip(7,'普攻集魔力，滿格自動放絕招','黑糖每次普攻加 1 格，滿 3 格自動施放。多段連擊、寵物和敵人出手不集魔。魔力會帶到下一場，若集滿時剛好打贏，下場開局就能發動。1、2、3 倍速和略過都套用同一規則。')+
+ tip(7,'普攻集魔力，滿格自動放絕招','騎士每次普攻加 1 格，滿 3 格自動施放。多段連擊、寵物和敵人出手不集魔。魔力會帶到下一場，若集滿時剛好打贏，下場開局就能發動。1、2、3 倍速和略過都套用同一規則。')+
  tip(9,'第一件新武器','只有初始劍時，第一次戰勝保證掉一把新武器。回到工坊再裝備，重複武器變成 3 枚碎片。湊滿 10 枚可合成指定武器。')+
  tip(6,'每一場都能變強','正式過關或戰敗都可拿到永久經驗、強化礦、寵物果與碎片。里程碑關卡首通再送額外獎勵。吃烤栗子可補 35 生命，留著打贏首領會多 1 枚郵戳。')+
  tip(5,'橡果郵局','領取信箱中的歡迎禮。每天有一次免費單抽，也可以解任務收集抽獎券。活動與共鬥每週一清晨四點更新。')+tip(1,'下次繼續',net?'每個操作自動同步。建議在看見左上角的「已同步」後再換裝置。':'進度存在目前的瀏覽器和網站。暫停可以保留進度回郵局。私密瀏覽、換網址或清除網站資料，可能找不到存檔。')+
@@ -389,11 +392,11 @@ function backpack(){
 }
 function result(){
  const r=p.last;if(!r)return;
- const win=r.status==='win';const title=win?'信送到了！':r.status==='loss'?'黑糖需要休息':'平安回到郵局';
+ const win=r.status==='win';const title=win?'信送到了！':r.status==='loss'?'騎士需要休息':'平安回到郵局';
  const detail=win?'森林郵局蓋上了最後一枚郵戳。':r.status==='loss'?'第 '+r.day+' 天遇上'+F.bestiary[r.enemy.id][0]+'。已取得的獎勵都帶回來了。':'這趟郵路到此告一段落，獎勵已放進郵包。';
  popup('result',title,'<div class="endpic">'+sprite(win?3:2)+'<div><h3>'+name(r)+'</h3><p>走完 '+r.done+' 天　打贏 '+r.bosses+' 位首領</p></div></div>'+
  '<p class="endtext">'+detail+'</p>'+(r.carry?.length?'<p class="endtext">下趟帶上　'+r.carry.map(i=>F.skills[i][0]).join('、')+'</p>':'')+money('+'+r.gold,'+'+r.stamps)+
- (F.styleOf(r)?line(weapon(r).name+' ‧ '+F.styleOf(r).name,F.burstName(r)):'')+line('普攻 '+r.attacks+' 次','自動絕招 '+r.casts+' 次')+itemBar(r)+line('永久經驗 +'+r.earned,'黑糖 Lv.'+r.rankBefore+(r.rankAfter>r.rankBefore?' → Lv.'+r.rankAfter:''))+
+ (F.styleOf(r)?line(weapon(r).name+' ‧ '+F.styleOf(r).name,F.burstName(r)):'')+line('普攻 '+r.attacks+' 次','自動絕招 '+r.casts+' 次')+itemBar(r)+line('永久經驗 +'+r.earned,'騎士 Lv.'+r.rankBefore+(r.rankAfter>r.rankBefore?' → Lv.'+r.rankAfter:''))+
  (r.rankAfter>r.rankBefore?line('永久提升','攻擊 +'+(r.rankAfter-r.rankBefore)+'　生命 +'+6*(r.rankAfter-r.rankBefore)):'')+
  (r.drops.length?'<div class="rewards">'+r.drops.map(i=>'<b>'+arm(i)+F.weapons[i].name+'</b>').join('')+'</div>':'')+
  (r.first?'<p class="endtext">'+(r.milestone?'里程碑寶箱！已含 100 點額外永久經驗。':'首通寶箱！已含 50 金幣和三種素材各 4。')+(r.route<12?' 已解鎖'+F.routes[r.route===5?7:r.route+1].name+'。':' 十二封信都送到了！')+'</p>':'')+
@@ -403,7 +406,7 @@ function result(){
  '<div class="duo">'+btn('again','再玩一次','plain')+btn('new','更換郵路','plain')+'</div>',false)
 }
 const face=id=>'<canvas width="116" height="116" data-pal="'+id+'" aria-hidden="true"></canvas>';
-const scene=r=>F.scenes[r.scene]||{title:'林間郵路',line:'黑糖帶著上一趟的回憶繼續出發。',pic:3};
+const scene=r=>F.scenes[r.scene]||{title:'林間郵路',line:'騎士帶著上一趟的回憶繼續出發。',pic:3};
 const tile=(a,i,title,cl='',l='',dis=false)=>btn(a,sprite(i)+'<b>'+title+'</b>','tile '+cl,l,dis);
 const types={boss:'首領',fight:'遇敵',event:'奇遇'};
 let pool=0,ranking=0,chosenUser=0,gmStage=0,gmMode=0,gmSection=0,point=null,sliding=false,chosenDiff=0;
@@ -423,6 +426,12 @@ const art=i=>i<6?arm(i):i<12?face(i-6):sprite([9,2,7][i-12]);
 const footer=(act,pic,title,alert)=>btn(act,pic+'<b>'+title+'</b>'+dot(alert),'shortcut',title);
 const bossHealth=()=>state.week.max?Math.max(0,Math.ceil(100*(1-state.week.damage/state.week.max))):100;
 const got=(i)=>state.me.day.claimed.includes(i);
+function lookPanel(){
+ const art=id=>{const el=document.getElementById(id);return el?'<img class="lookArt" alt="" src="'+el.src+'">':''};
+ const riders=riderNames.map((n,i)=>btn('rider:'+i,art('rider'+i)+'<b>'+n+'騎士</b><small>'+(i?'高馬尾':'短髮')+' ‧ 同款郵差裝</small>','pick'+(p.rider===i?' chosen':''),n+'騎士')).join('');
+ const mounts=[['萊恩','黑柴 ‧ 深藍鞍墊'],['咪菇','虎斑貓 ‧ 紅領巾'],['茶茶','金漸層圓貓 ‧ 綠眼睛']].map(([n,d],i)=>btn('mount:'+i,art('mount'+i)+'<b>'+n+'</b><small>'+d+'</small>','pick'+(p.mount===i?' chosen':''),n)).join('');
+ popup('look','換角色','<p class="tiny">武器由騎士拿，坐騎不拿武器。選擇會存進你的個人存檔，之後出發、戰鬥都會用這個造型。</p><div class="partyCap"><b>騎士</b><span>'+riderNames[p.rider]+'</span></div><div class="lookGrid two">'+riders+'</div><div class="partyCap"><b>坐騎</b><span>'+mountName()+'</span></div><div class="lookGrid">'+mounts+'</div>'+btn('back','就用這個造型','raised wide'))
+}
 function home(){
  screen='home';hud.inert=false;ui.inert=false;game.className='home';walk=0;b=null;slow=0;pick.hidden=true;stage.clear();auto=false;
  const active=p.run,t=active||p,route=F.routes[t.route],me=state.me,d=me.day;
@@ -433,8 +442,9 @@ function home(){
  '<div class="brand"><h1 aria-label="萌獸冒險團">'+[...'萌獸冒險團'].map((v,i)=>'<b data-letter="'+v+'" style="--n:'+(i-2)+'">'+v+'</b>').join('')+'</h1><div><span>橡果郵局　V1.2</span></div></div>'+
  '<div class="tools left">'+footer('tasks',symbol('tasks'),'任務',hasTask)+footer('event',symbol('flags'),'活動',O.goals.some((n,i)=>me.event>=n&&!me.loot.includes(i)))+'</div>'+
  '<div class="tools right">'+footer('rank',symbol('cup'),'排行')+footer('arena',sprite(7),'競技')+'</div>'+
- btn('pat','','pat','摸摸黑糖')+
+ btn('pat','','pat','摸摸'+mountName())+
  (lab?btn('leaveLab','GM 試驗中　離開試驗','bossbar'):btn('boss',portrait(state.week.boss)+'<span><b>每週共鬥 <em>'+boss+'</em></b>'+bar(hp)+'</span><strong>'+hp+'%</strong>'+dot(O.milestones.some((n,i)=>hp<=n&&!me.claim.includes(i))),'bossbar','每週共鬥 '+boss+'，剩下 '+hp+'%'))+
+ (lab?'':btn('look','換角色<small>'+riderNames[p.rider]+' ‧ '+mountName()+'</small>','lookbtn','換角色，目前'+riderNames[p.rider]+'騎士騎'+mountName()))+
  btn('sound',ico(p.mute?'mute':'sound'),'soundbtn',p.mute?'開啟音效':'關閉音效');
  ui.innerHTML='<div class="lobby"><div class="deskTitle"><span>'+(lab?'試驗場':net?'好友郵局　'+state.crew.length+' / 10':'單機郵局')+'</span><b>今日郵路</b>'+btn('guide',ico('info')+'手冊','manual')+'</div>'+
  btn(active?'resume':'map',previewMap(t.route)+'<span><small>'+(active?'送信途中　'+day(t):t.route===6?'極光挑戰':'第 '+numberOf(p.route)+' 關　·　'+diffs[p.diff||0])+'</small><b>'+route.name+'</b></span><strong>'+(active?'繼續': '換郵路')+'</strong>','postroute')+
@@ -468,6 +478,7 @@ function menu(key){
  case 'me':popup('me','我的郵差證',row(face(p.pal),m.name+'　'+(state.gm?'GM':'團員'),'Lv.'+F.rank(p.xp)+'　戰力 '+O.power(O.stats(p))+'　郵戳 '+p.stamps)+
   '<div class="inline">'+input('nickname',m.name)+mini('rename','改名')+'</div>'+
   line(net?'私人冒險團':'單機存檔',net?all.length+' / 10 人':'此瀏覽器')+itemBar(p)+
+  btn('look','換角色 ‧ '+riderNames[p.rider]+'騎士騎'+mountName(),'raised wide')+
   (state.gm?btn('gm','GM 管理室','raised wide'):'')+
   (portable?'<details><summary>個人登入碼 • 請勿分享</summary><input readonly value="'+auth+'" onclick="this.select()">'+footnote('換裝置時可用此碼登入。任何人持有此碼都能以你的身分操作。')+'</details>':'')+
   '<div class="duo">'+btn('guide','遊戲手冊','plain')+btn('refresh',net?'重新同步':'更新紀錄','plain')+'</div>'+
@@ -618,6 +629,7 @@ function extra(cmd,x,n){
  if(cmd==='login'){auth=$('#key').value.trim();boot();return true}
  if(!ready||busy)return true;
  switch(cmd){
+ case 'look':lookPanel();break;
  case 'me':case 'mail':case 'tasks':case 'shop':case 'rank':case 'event':case 'arena':case 'logs':case 'boss':case 'collection':case 'gm':
   if(!lab&&(queue.length||O.dayAt(Date.now())!==state.me.day.day))runPost('init',{},()=>menu(cmd));else menu(cmd);break;
  case 'pat':if(!reduce)stage.cheer();sfx('win');burst(point,14);break;
@@ -730,7 +742,7 @@ function drawScreen(moving=false){
  if(moving)walk=610;
  game.className='play'+(bt?' fight':'');
  hud.innerHTML='<div class="top">'+circle('pause','pause','暫停')+'<div class="route-label"><span>'+(demo?F.styleOf(r).name+' ‧ 試招':name(r))+'</span>'+(demo?'紅傘菇王':day(r))+'</div>'+btn('speed',p.speed+'×','round','切換戰鬥速度')+'</div>'+
- '<div id="path">'+road(r)+'</div><div id="notice"></div><div id="hits"></div><div class="options">'+(demo?btn('exit','結束試招','chip'):btn('auto',auto?'前進中':'自動前進','chip '+(auto?'on':''),'切換自動前進'))+'</div>';
+ '<div id="path">'+road(r)+'</div><div id="notice"></div><div id="hits"></div><div id="turnDamage"></div><div class="options">'+(demo?btn('exit','結束試招','chip'):btn('auto',auto?'前進中':'自動前進','chip '+(auto?'on':''),'切換自動前進'))+'</div>';
  ui.innerHTML=stats(r)+logView(r)+controls(r);
  $('.log').scrollTop=$('.log').scrollHeight;
  if(ask)choices(r);
@@ -756,7 +768,13 @@ function begin(route,len){
  if(!F.accessible(p,route)||p.run)return;auto=false;screen='play';p.last=null;
  F.start(p,route,len,Math.floor(Math.random()*4294967295));writeDay(p.run);save();shut();drawScreen(true)
 }
-let scores=null;
+let scores=null,turnDamage=0,turnDamageRound=0;
+function showTurnDamage(pop){
+ const el=$('#turnDamage');if(!el)return;
+ el.innerHTML='<span>本回合傷害</span><b>'+turnDamage+'</b>';
+ el.classList.toggle('on',turnDamage>0);
+ if(pop&&!reduce)el.animate?.([{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'})
+}
 function practice(){
  if(demo||!lineup?.trial)return;
  const q=lineup,f=F.current(q);
@@ -818,6 +836,7 @@ function startBattle(){
 function turn(first){
  const r=p.run,e=r.enemy;
  b={r,player:e.playerTurn,t:0,at:(e.playerTurn?435:550)+(first?260:0),round:e.round,hp:e.hp,power:e.playerTurn&&r.mana>=F.manaMax-1,a:null,cues:[],cursor:0,last:Infinity};
+ if(e.playerTurn&&turnDamageRound!==e.round){turnDamage=0;turnDamageRound=e.round;showTurnDamage(false)}
  $('#round').textContent=(e.boss?'首領戰':'交戰')+(e.phase>1?' 第'+e.phase+'階段':'')+'　回合 '+e.round+(demo?' / 3':'');
  battleControls()
 }
@@ -857,13 +876,13 @@ function resolveTurn(){
  }else{
   b.last=b.at;
   stage.hit(a.blocked?'barrier':'foe',a.damage,0,a.heavy||!!a.blocked,a.chill?'減傷':a.shield?'護盾':a.heavy?'重擊':'');
-  if(a.reflect)stage.hit('cross',a.reflect,1,false,'反擊');
+  if(a.reflect){stage.hit('cross',a.reflect,1,false,'反擊');turnDamage+=a.reflect;showTurnDamage(true)}
   sfx(a.blocked?'barrier':a.heavy?'smash':'hurt');b.hp=r.enemy.hp
  }
  if(!demo&&a.outcome==='win')paper(r,'擊敗'+F.bestiary[r.enemy.id][0],r.reward,5,'經驗 +'+(r.enemy.boss?65:45));
  if(!a.player){
   logImpact(F.bestiary[r.enemy.id][0]+(a.heavy?' ‧ 重擊':' ‧ 反擊'),(a.blocked?'擋下 '+a.blocked+'　':'')+'−'+a.damage,'theirs');
-  if(a.reflect)logImpact('黑糖 ‧ 反彈','−'+a.reflect+(a.heal?'　回復 +'+a.heal:''),'mine');
+  if(a.reflect)logImpact('騎士 ‧ 反彈','−'+a.reflect+(a.heal?'　回復 +'+a.heal:''),'mine');
   if(a.heal)stage.hit('heal',a.heal,0,false,'');
   if(a.heavy&&p.speed===1&&!reduce)slow=54
  }
@@ -925,7 +944,7 @@ function impact(){
  const names={bash:'盾擊',crash:'重錘',arrow:'射擊',stab:'穿刺',bullet:'開火',burn:'灼燒',slash:'揮劍',dash:'突進',cross:'追擊',fire:'火球',star:'星彈',ice:'冰晶',leaf:'藤球',blade:'劍氣',flash:'一閃',briar:'荊棘',quake:'震波',volley:'短箭',spirit:'獸箭',pierce:'處決',shell:'尾彈',dragon:'破甲'};
  stage.hit(v.kind,v.value,i,big,v.divine&&!v.open?'':title);
  if(!reduce&&big&&p.speed===1)slow=v.kind==='thunder'?115:48;
- const who=v.source>=0?petName(v.source)+(v.source===b.r.aid?'支援':''):'黑糖';
+ const who=v.source>=0?petName(v.source)+(v.source===b.r.aid?'支援':''):'騎士';
  const action=title||names[v.kind]||'追擊';
  if(v.wave)$('#notice').textContent='原子劍氣斬　'+v.wave+' / 33';
  if(!v.divine||v.close){
@@ -940,6 +959,7 @@ function impact(){
  }
  if(big||!v.divine||i%2===0)sfx(big?'smash':v.kind==='fire'?'fire':v.kind==='volt'||v.wave?'zip':'hit');
  combo+=v.count;$('#hits').innerHTML='<b>'+combo+'</b><span>連擊</span>';
+ turnDamage+=v.value;showTurnDamage(big||!v.divine);
  if(!reduce&&(!v.divine||big))$('#hits').animate?.([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:164})
 }
 function battleStep(dt){
@@ -982,13 +1002,15 @@ function tick(t){
  }
  const home=screen!=='play',r=home?null:b?.r||p.run;
  if(!page||!delta){
-  stage.draw(!page?dt:0,{home,r,b,wid:p.weapon,route:p.route,ready:r?.mode==='fight',palId:r?.pal??p.run?.pal??p.pal,aidId:r?.aid??p.run?.aid??p.aid,walk,item:r&&r.mode==='rest'?scene(r).pic:-1,icons})
+  stage.draw(!page?dt:0,{home,r,b,rider:p.rider,mount:p.mount,wid:p.weapon,route:p.route,ready:r?.mode==='fight',palId:r?.pal??p.run?.pal??p.pal,aidId:r?.aid??p.run?.aid??p.aid,walk,item:r&&r.mode==='rest'?scene(r).pic:-1,icons})
  }
  frame=requestAnimationFrame(tick)
 }
 function handle(action){
  const [cmd,x]=action.split(':'),n=Number(x);if(extra(cmd,x,n))return;
  switch(cmd){
+ case 'rider':case 'mount':
+  if(!lab&&!demo){if(cmd==='rider'&&[0,1].includes(n))p.rider=n;if(cmd==='mount'&&[0,1,2].includes(n))p.mount=n;moves.push(['look',p.rider,p.mount]);save();home();lookPanel();stage.cheer()}break;
  case 'stance':lineup.styles[lineup.weapon]=n;partyPanel();break;
  case 'review':viewStyle=n;equipment();break;
  case 'method':lineup.mode=n;partyPanel();break;

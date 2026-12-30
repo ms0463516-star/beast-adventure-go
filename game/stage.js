@@ -286,7 +286,7 @@ function newStage(canvas,bg,reduced){
   dot(1,0,53,7.2,'#062d2a9e');
   if(player&&(b.power||b.a?.burst)&&pre>0)glow(0,-64,90*pre,'#ffd94c');
   move(0,(my-ground)/scale,-fallen*.86);
-  hero(T,{weapon:wid,run:run+(player?motion*.73:0),cycle,prep:player?pre:0,cut:player?swing:0,hit:M,hop:player?leap:0,guard:shielding?core:0,power:!!b?.power,cheer:jump>.38||dead>.6});
+  hero(T,{rider:s.rider??0,mount:s.mount??0,weapon:wid,run:run+(player?motion*.73:0),cycle,prep:player?pre:0,cut:player?swing:0,hit:M,hop:player?leap:0,guard:shielding?core:0,power:!!b?.power,cheer:jump>.38||dead>.6});
   end();end();
   if(aidId>=0){
    const v=assist?arc(contact/610):0;

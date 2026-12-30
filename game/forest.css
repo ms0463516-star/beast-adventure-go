@@ -64,6 +64,10 @@ h1 b::after{content:attr(data-letter);position:absolute;inset:0;-webkit-text-str
 #notice{align-self:center;margin-top:.4rem;color:#ffec80;font-size:1.4rem;-webkit-text-stroke:5px #25172d;paint-order:stroke fill;text-shadow:0 2px #25172d}
 #hits{position:absolute;right:6%;top:28%;color:white;display:grid;justify-items:center;line-height:1.07;-webkit-text-stroke:4px #25172d;paint-order:stroke fill;text-shadow:0 2px #25172d;transform:skew(-6deg)}
 #hits b{font-size:2.4rem;color:#ffe65e}
+#turnDamage{position:absolute;left:.72rem;top:17%;display:grid;justify-items:start;line-height:1.05;padding:.42rem .72rem;border-radius:.9rem;background:#18162db8;border:2px solid #ffe48966;opacity:.55;transform-origin:left top}
+#turnDamage span{font-size:.78rem;color:#ffecad;letter-spacing:.12em}
+#turnDamage b{font-size:2.1rem;color:#ffe65e;-webkit-text-stroke:4px #25172d;paint-order:stroke fill;text-shadow:0 2px #25172d}
+#turnDamage.on{opacity:1;border-color:#ffe489;box-shadow:0 0 18px #ffcf5055}
 .options{position:absolute;display:flex;right:.72rem;bottom:.68rem}
 .chip{font-size:.84rem;min-height:2.2rem;border-radius:.95rem}
 .chip.on{background:#279768}

@@ -1,4 +1,5 @@
-/* 黑糖的十二封信 V1.2 */
+/* 萌獸冒險團・橡果郵局 V1.2 — 騎士與坐騎 */
+const mounts=['萊恩','咪菇','茶茶'],riders=['男生','女生'];
 (function(root){
 'use strict';
 const S=typeof module!=='undefined'&&module.exports?require('./styles.js'):root.ForestStyles;
@@ -29,10 +30,10 @@ const bursts=['雙斬，偶數回合另發動追斬。','衝撞兩次，再獲�
 weapons.forEach((w,i)=>w.action=bursts[i]);
 const luck=['一般','神運','沒事','災難'];
 const pals=[
- ['雷喵','落雷','每回合落雷打 8 點。黑糖暴擊時再電一次。',10,'#ffd454'],
+ ['雷喵','落雷','每回合落雷打 8 點。騎士暴擊時再電一次。',10,'#ffd454'],
  ['焰啾','連發','每回合連射兩顆火球，各打 5 點。',11,'#ff875b'],
- ['泡泡','治癒','水彈打 4 點，並為黑糖回復 3 點生命。',8,'#63ebdd'],
- ['薄荷龜','護盾','藤球打 5 點，並給黑糖 4 點護盾。',7,'#9de775'],
+ ['泡泡','治癒','水彈打 4 點，並為騎士回復 3 點生命。',8,'#63ebdd'],
+ ['薄荷龜','護盾','藤球打 5 點，並給騎士 4 點護盾。',7,'#9de775'],
  ['霜兔','冰霜','冰晶打 8 點，偶數回合削弱敵人下一擊。',4,'#c3caff'],
  ['星蝠','共鳴','星彈打 7 點，施放絕招時額外打 15 點。',5,'#eba5ff']
 ];
@@ -83,19 +84,19 @@ const scenes=[
  {title:'落下的信',line:'你在樹根旁發現一封被雨水打溼的信。',pic:3,opts:[['親自繞路送達','失去 9 點生命，攻擊力 +5','risk',5,9],['託鳥兒轉送','金幣 +12，生命 +12','pair',12,3]]},
  {title:'鈴聲岔路口',line:'路牌上停著一隻小鳥。牠知道兩條通往山頂的捷徑。',pic:9,opts:[['向山上走','生命上限與生命 +18','max',18,6],['追著鈴聲跑','每場首擊傷害 +21','first',21,9]]},
  {title:'偷吃的小烏鴉',line:'烏鴉叼走了你的便當，卻掉下一把金鑰匙。',pic:5,opts:[['把便當追回來','生命上限 +18','max',18,6],['尋找鑰匙的主人','金幣 +26','gold',26,0]]},
- {title:'風車下的訓練場',line:'老劍士敲了敲木樁，邀黑糖練一招。',pic:7,opts:[['練習進攻','攻擊力 +4','atk',4,11],['練習格擋','防禦力 +2','def',2,7]]},
+ {title:'風車下的訓練場',line:'老劍士敲了敲木樁，邀騎士練一招。',pic:7,opts:[['練習進攻','攻擊力 +4','atk',4,11],['練習格擋','防禦力 +2','def',2,7]]},
  {title:'星星墜入池塘',line:'水面浮著一封信，信封藏著一顆星星。',pic:3,opts:[['收下星砂','額外經驗 +40','xp',40,10],['寄給好朋友','金幣 +20','gold',20,3]]},
  {title:'迷路的小鴨',line:'小鴨跟著你走了好遠，終於找到媽媽。鴨媽媽送了謝禮。',pic:0,auto:['gold',14]},
- {title:'順風的山坡',line:'披風被風吹得鼓鼓的。黑糖一口氣跑過三座小土丘。',pic:11,auto:['atk',2]},
+ {title:'順風的山坡',line:'披風被風吹得鼓鼓的。騎士一口氣跑過三座小土丘。',pic:11,auto:['atk',2]},
  {title:'發光的郵筒',line:'信箱裡躺著前輩的冒險筆記，趁著午休讀了兩頁。',pic:3,auto:['xp',30]},
  {title:'剛出爐的栗子派',line:'香味從風車後飄來，熱呼呼的栗子派分了你一大塊。',pic:6,auto:['max',9]},
  {title:'草叢裡的零錢',line:'一腳踩進鬆軟的草叢，腳下竟然傳出叮叮聲。',pic:0,auto:['gold',11]},
- {title:'溪畔的藥草',line:'黑糖摘下幾片薄荷葉，泡了一杯清涼的茶。',pic:8,auto:['tea',22]},
+ {title:'溪畔的藥草',line:'騎士摘下幾片薄荷葉，泡了一杯清涼的茶。',pic:8,auto:['tea',22]},
  {title:'小刺蝟的護身符',line:'你替小刺蝟拔掉腳上的倒刺，牠送了一面迷你木盾。',pic:7,auto:['def',1]},
  {title:'樹上的風鈴',line:'鈴鐺響了三聲，你發現樹下有一條近路。',pic:9,auto:['xp',22]},
  {title:'落在武器的雷光',line:'烏雲散開了，武器還在劈啪作響。',pic:10,auto:['atk',3]},
  {title:'松鼠快遞',line:'你幫松鼠搬完了一冬天的松果，收到一小袋工錢。',pic:2,auto:['gold',18]},
- {title:'柚子溫泉',line:'柚子在水面轉圈，黑糖舒舒服服地泡了十分鐘。',pic:8,auto:['tea',30]},
+ {title:'柚子溫泉',line:'柚子在水面轉圈，騎士舒舒服服地泡了十分鐘。',pic:8,auto:['tea',30]},
  {title:'送到天邊的信',line:'翻過一座山，終於找到住在雲朵上的收件人。',pic:4,auto:['xp',18]}
 ];
 
@@ -150,7 +151,7 @@ opt('修理郵車','車輪磨損了，一起來換新輪胎。',2,['留下練習
 addEvents(`
 金色的第七封信|信封裡掉出一枚會實現心願的金色郵戳。|god
 流星許願池|銀河落入池塘，水面照出三種未來。|god
-龍王的珍藏|巨龍推來一口金箱，讓黑糖挑一件。|god
+龍王的珍藏|巨龍推來一口金箱，讓騎士挑一件。|god
 神匠的試煉|傳說中的工匠願意替你鍛造奇蹟。|god
 彩虹盡頭|一道虹光照亮了三件寶物。|god
 幸運列車|憑手上的車票，可以兌換一份頭獎。|god`,1);
@@ -180,27 +181,27 @@ function petText(id,level,assist=false){
   '冰晶 '+(10+2*n)+' 點，敵人下一擊減弱 10 點。',
   '星彈 '+(15+2*n)+' 點，敵人半血以下多打 16 點。'
  ]:[
-  '落雷 '+(8+n*2)+' 點，黑糖暴擊再追擊一次。',
+  '落雷 '+(8+n*2)+' 點，騎士暴擊再追擊一次。',
   '連射兩顆火球，每顆 '+(5+n)+' 點。',
   '水彈 '+(4+2*n)+' 點，回復 '+(3+Math.floor(n/3))+' 點生命。',
   '藤球 '+(5+n*2)+' 點，獲得 '+(4+Math.floor(n/3))+' 點護盾。',
   '冰晶 '+(8+n*2)+' 點，偶數回合使敵人下一擊減弱 6 點。',
-  '星彈 '+(7+n*2)+' 點，黑糖放絕招時多打 15 點。'
+  '星彈 '+(7+n*2)+' 點，騎士放絕招時多打 15 點。'
  ])[id]
 }
 for(const [i,title,line,opts] of [
  [7,'無風的午後','為山丘的風車重新引風。',[['轉動葉片','攻擊力 +5','atk',5,9],['修補木軸','強化礦 +4','ore',4,2]]],
- [8,'漲潮前的岔路','快送到或先補給，黑糖需要做個決定。',[['低潮捷徑','額外經驗 +75','xp',75,4],['繞往燈塔','恢復生命 65','heal',65,8]]],
+ [8,'漲潮前的岔路','快送到或先補給，騎士需要做個決定。',[['低潮捷徑','額外經驗 +75','xp',75,4],['繞往燈塔','恢復生命 65','heal',65,8]]],
  [9,'星軌車票','列車長願意交換最後一張座位票。',[['站著搭車','金幣 +60','gold',60,0],['靠窗休息','生命上限 +32','max',32,7]]],
  [10,'火山溫泉','熔岩縫隙冒出暖暖的水氣。',[['泡湯','恢復生命 80','heal',80,8],['採集礦石','強化礦 +5','ore',5,2]]],
  [11,'記憶石板','神殿的石板上留下兩種銘文。',[['研讀','技能三選一','skill',1,11],['拓印','防禦力 +3','def',3,7]]],
- [12,'王座前的約定','黑糖拆開了寄給自己的信。',[['相信夥伴','攻擊力 +7','atk',7,9],['守護郵局','生命上限 +42','max',42,3]]]
+ [12,'王座前的約定','騎士拆開了寄給自己的信。',[['相信夥伴','攻擊力 +7','atk',7,9],['守護郵局','生命上限 +42','max',42,3]]]
 ])scenes.push({title,line,pic:3,route:i,opts});
 function setPair(p,lead,aid){
  if(p.run||!Number.isInteger(lead)||!pals[lead]||!Number.isInteger(aid)||(aid!==-1&&!pals[aid])||aid===lead)return false;
  p.pal=lead;p.aid=aid;return true
 }
-function fresh(){return {v:6,styles:weapons.map(w=>w.id*2),pal:0,aid:2,balance:0,stamps:0,gear:[0,0,0],records:{},wins:0,album:[],speed:1,mute:false,run:null,last:null,legacy:[],xp:0,open:0,route:0,weapon:0,arsenal:[1,0,0,0,0,0],pets:[1,1,1,1,1,1],ore:0,berry:0,piece:0,seen:[],found:[],divines:[],past:0}}
+function fresh(){return {v:6,rider:0,mount:0,styles:weapons.map(w=>w.id*2),pal:0,aid:2,balance:0,stamps:0,gear:[0,0,0],records:{},wins:0,album:[],speed:1,mute:false,run:null,last:null,legacy:[],xp:0,open:0,route:0,weapon:0,arsenal:[1,0,0,0,0,0],pets:[1,1,1,1,1,1],ore:0,berry:0,piece:0,seen:[],found:[],divines:[],past:0}}
 function migrate(old){
  if(old?.v===6)return old;
  if(old?.v===5){
@@ -321,7 +322,7 @@ function offer(r,refresh=false){
 skills.push(['群星祝福','本局攻擊力立刻增加 22 點。',11,'神運'],['神木之心','本局生命上限 +90，回滿生命，防禦 +3。',8,'神運']);
 skills.push(['翡翠盔甲','薄荷龜每回合多 4 點護盾、藤球多打 4 點。',7,'薄荷龜專屬'],
  ['冰花綻放','霜兔每回合多打 5 點，偶數回合再削弱敵人 3 點攻擊。',4,'霜兔專屬'],
- ['星夜迴響','星蝠每回合多打 4 點，黑糖放絕招時再多打 10 點。',5,'星蝠專屬']);
+ ['星夜迴響','星蝠每回合多打 4 點，騎士放絕招時再多打 10 點。',5,'星蝠專屬']);
 S.install(skills);
 function reroll(p){
  const r=p.run;if(!r||r.mode!=='skill'||!r.rerolls||r.source==='god')return false;
@@ -346,8 +347,13 @@ function next(p){
  if(s.auto)resolve(p,s.auto[0],s.auto[1],s.title)
 }
 function proceed(p){
- const r=p.run;if(r.pending.length){offer(r);return}
- if(r.final){r.done=r.day;settle(p,'win');return}
+ const r=p.run;
+ if(r.final){
+  // 破關後不再跳選技能：待選獎勵自動帶一個技能到下趟，直接結算。
+  while(r.pending.length){offer(r);const id=r.cards[0];if(id!==undefined)r.carry.push(id);r.cards=[];r.source=''}
+  r.done=r.day;settle(p,'win');return
+ }
+ if(r.pending.length){offer(r);return}
  if(!r.fought&&dayType(r,r.day)!=='event'){fight(p);return}
  r.done=r.day;r.mode='rest';r.cards=[];r.shield=0;
  if(r.day>=r.bossDay)plan(r,r.day)
@@ -565,7 +571,7 @@ function hit(p){
   a.heal=(a.aidHeal||0)+heal(r,recovery);
   a.tag=a.burst?burstName(r):a.lightning?'雷擊':a.bonus?'連斬':t===2&&k[11]?'重劈':t===1&&k[4]?'破曉一擊':['揮劍','盾擊','重錘','射擊','突刺','開火'][r.weapon];
   if(flow&&!a.burst)a.tag=flow.base;
-  a.info='黑糖'+a.tag+(a.crit?'暴擊！':'，')+name+' 共 -'+a.damage+(a.heal?'，回復 +'+a.heal:'');
+  a.info='騎士'+a.tag+(a.crit?'暴擊！':'，')+name+' 共 -'+a.damage+(a.heal?'，回復 +'+a.heal:'');
   e.playerTurn=false;
  }else{
   let d=e.atk;
@@ -670,6 +676,6 @@ function settle(p,status){
  const unlocked=checks.flatMap((ok,i)=>ok&&!p.album.includes(i)?[i]:[]);
  p.album.push(...unlocked);p.last={...r,status,unlocked,first,milestone,record:r.done>old.best};p.run=null
 }
-const api={styles:S.book,styleOf:S.active,current:S.current,setStyle:S.equip,styleMeta:id=>S.index.get(id),styleMeter:S.meter,burstName,burstDesc,practice, fresh,migrate,pals,reroll,manaMax,setPair,petCard,petKind,petText,need,routes,skills,scenes,bestiary,equip,badges,start,choose,next,hit,finishBattle,eat,upgrade,price,settle,dayType,healing,skillText,optText,permitted,rank,accessible,nextLevel,train,equipWeapon,divine,critRate,luck,weapons,tier};
+const api={mounts,riders,styles:S.book,styleOf:S.active,current:S.current,setStyle:S.equip,styleMeta:id=>S.index.get(id),styleMeter:S.meter,burstName,burstDesc,practice, fresh,migrate,pals,reroll,manaMax,setPair,petCard,petKind,petText,need,routes,skills,scenes,bestiary,equip,badges,start,choose,next,hit,finishBattle,eat,upgrade,price,settle,dayType,healing,skillText,optText,permitted,rank,accessible,nextLevel,train,equipWeapon,divine,critRate,luck,weapons,tier};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Forest=api;
 })(globalThis);

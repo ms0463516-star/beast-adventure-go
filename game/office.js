@@ -15,6 +15,8 @@ const title=i=>i<6?F.weapons[i].name:i<12?F.pals[i-6][0]:F.equip[i-12][0];
 const freshDay=d=>({day:d,login:1,walk:0,won:0,raid:0,draw:0,free:false,duel:0,top:0,claimed:[]});
 function stamp(p){
  p.ticket??=0;p.stars??={};p.diff??=0;
+ if(![0,1].includes(p.rider))p.rider=0;
+ if(![0,1,2].includes(p.mount))p.mount=0;
  if(p.open===5&&p.records['5-30']?.wins)p.open=7;
  return p
 }
@@ -103,6 +105,7 @@ function advance(u,moves){
    case 'setStyle':case 'upgrade':case 'equipWeapon':check(ok(a,11)&&F[k](p,a));break;
    case 'reroll':check(F.reroll(p));break;
    case 'prefs':check(ok(a,3,1));p.speed=a;p.mute=!!b;break;
+   case 'look':check(ok(a,1)&&ok(b,2));p.rider=a;p.mount=b;break;
    case 'dismiss':p.last=null;break;
    default:throw Error('無效的操作')
   }
@@ -137,7 +140,7 @@ function operate(r,id,x,now=Date.now(),initial){
  check(id&&typeof id==='string'&&typeof x?.kind==='string');reset(r,now);
  const d=dayAt(now);let u=r.users.find(v=>v.id===id);
  if(!u){
-  if(!r.users.length&&x.kind==='init')u=create(r,id,'黑糖',d,initial);
+  if(!r.users.length&&x.kind==='init')u=create(r,id,'郵差',d,initial);
   else if(x.kind==='join'){
    const i=r.admin.invites.findIndex(v=>v.code===String(x.code).trim().toUpperCase());
    check(i>=0&&r.users.length<10,'邀請碼無效、已使用或郵局已滿');const nick=clean(x.name);
@@ -146,7 +149,7 @@ function operate(r,id,x,now=Date.now(),initial){
  }
  check(!u.banned,'帳號已停權，請聯絡團長');
  if(u.lastDay!==d){u.streak=u.lastDay===d-1?u.streak+1:1;u.lastDay=d}
- const p=u.p,a=u.day,w=r.week,i=x.index;
+ stamp(u.p);const p=u.p,a=u.day,w=r.week,i=x.index;
  if(x.kind==='init'||x.kind==='join')return view(r,u);
  if(x.tx&&u.lastTx===x.tx)return view(r,u,u.receipt);
  check(x.seq===u.seq&&typeof x.tx==='string'&&/^[a-f0-9]{32}$/.test(x.tx),'進度已在其他裝置變更，請重新載入');

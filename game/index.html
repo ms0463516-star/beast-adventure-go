@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151930">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="萌獸冒險團">
+<title>萌獸冒險團・橡果郵局 V1.2</title>
+<link rel="stylesheet" href="forest.css?v=12">
+<link rel="stylesheet" href="post.css">
+<script defer src="styles.js?v=12"></script>
+<script defer src="engine.js?v=12"></script>
+<script defer src="actors.js?v=12"></script>
+<script defer src="stage.js?v=12"></script>
+<script defer src="office.js"></script>
+<script defer src="play.js?v=12"></script>
+</head>
+<body>
+<img id="field" alt="" hidden src="assets/field.webp?v=12">
+<img id="newlands" hidden alt="" src="assets/newlands.webp">
+<img id="realms" hidden alt="" src="assets/realms.webp">
+<img id="sprites" alt="" hidden src="assets/loot.webp">
+<main id="world" class="home">
+ <section id="arena" aria-label="螢光森林"><canvas id="forest" aria-label="黑柴犬黑糖和森林郵差隊"></canvas><div id="hud"></div></section>
+ <section id="desk" aria-label="森林郵局"><div class="opening">黑糖正在整理郵包…</div></section>
+ <section id="pick" hidden></section>
+ <div id="bubble" role="status"></div>
+</main>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<noscript>請在瀏覽器中開啟 JavaScript 以開始冒險。</noscript>
+</body></html>

@@ -11,7 +11,7 @@ function newStage(canvas,bg,reduced){
  let W=400,H=400,D=1,unit=1,time=0,road=.06,cycle=0,xhome=1,run=0,particles=[],summon=0,foot=0;
  function resize(){
   const box=canvas.getBoundingClientRect();if(!box.width||!box.height)return;
-  const scale=Math.min(2,devicePixelRatio||1,1400/Math.max(box.width,box.height));
+  const scale=Math.min(1.5,devicePixelRatio||1,1200/Math.max(box.width,box.height));
   canvas.width=Math.round(box.width*scale);canvas.height=Math.round(box.height*scale);
   unit=min(box.width/395,box.height/332);W=box.width/unit;H=box.height/unit;D=canvas.width/W;
  }

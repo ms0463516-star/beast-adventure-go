@@ -985,8 +985,12 @@ function skip(){
  if(p.run?.mode==='skill')paper(p.run,'擊敗'+F.bestiary[p.run.enemy.id][0],p.run.reward,5,'經驗 +'+(p.run.enemy.boss?65:45));
  save();drawScreen()
 }
+let lastFrame=0;
 function tick(t){
  frame=0;if(document.hidden)return;
+ // Cap frame rate to keep phones cool: 60fps in battle, 30fps elsewhere.
+ if(t-lastFrame<(b?16:33)){frame=requestAnimationFrame(tick);return}
+ lastFrame=t;
  // Keep combat on elapsed time even when a browser throttles canvas rendering.
  const delta=Math.min(b?360:54,Math.max(0,t-(prev||t)));prev=t;
  let dt=delta*(b?p.speed:1);

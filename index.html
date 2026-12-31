@@ -5149,6 +5149,12 @@ function menu(key){
  }
 }
 
+function inviteMessage(code){return '來玩我做的遊戲《今天去哪耍》！\n網址：'+location.origin+'\n打開後填暱稱、邀請碼：'+code+'，再自己設定一個登入通行字就能加入。第一次打開可能要等 30 秒左右喚醒伺服器。\n加入後記得在旅人證複製自己的專屬登入連結，之後點連結就自動登入。'}
+function copyText(text,okMsg){
+ const done=()=>setStatus(okMsg);
+ const fallback=()=>{try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();const ok=document.execCommand?.('copy');t.remove();if(ok)done();else setStatus('複製失敗，請點「複製邀請訊息」再試一次',true)}catch{setStatus('複製失敗，請點「複製邀請訊息」再試一次',true)}};
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(done).catch(fallback);else fallback();
+}
 function gmPanel(){
  if(!state.gm)return;const a=state.admin;
  let h=tabs('gmTab',['團員','補給','試驗','紀錄'],gmSection);
@@ -5157,7 +5163,7 @@ function gmPanel(){
   h+=line('團員 '+a.users.length+' / 10 人',net?'私人營地':'單機模式');
   if(net){
    h+=btn('invite','產生一次性邀請碼','raised wide','',a.users.length>=10||a.invites.length>=10)+footnote(portable?'邀請碼限一人使用，24 小時內有效。':'朋友可在左上角旅人證登入，再輸入邀請碼。每組限一人，24 小時內有效。')+
-   a.invites.map((v,i)=>row('','<code>'+v.code+'</code>','到期 '+timeOf(v.until),mini('revoke:'+i,'撤回'))).join('')
+   a.invites.map((v,i)=>row('','<code>'+v.code+'</code>','到期 '+timeOf(v.until),'<div class="gmOps">'+mini('copyInvite:'+i,'複製邀請訊息')+mini('revoke:'+i,'撤回')+'</div>')).join('')
   }else h+=footnote('單機模式供你試玩。好友邀請請開連線版。');
   h+=a.users.map(v=>row('',v.name+(v.no===1?'　GM':''),v.banned?'已停權':v.backup?'已有備份':'團員',
     '<div class="gmOps">'+mini('backup:'+v.no,'備份')+(v.backup?mini('restore:'+v.no,'還原'):'')+(v.no===1?'':mini('ban:'+v.no,v.banned?'解除':'停權'))+'</div>')).join('')+
@@ -5181,7 +5187,7 @@ function startLab(){
 }
 function administer(cmd,extra={}){
  if(!state.gm)return;
- runPost('gm',{cmd,...extra},res=>{if(p.run?.weaponChoice){inspect=p.weapon;transferPanel();return}gmPanel();setStatus(res.code?'邀請碼已建立':'已完成　'+state.admin.history[0].desc);burst(point,9)})
+ runPost('gm',{cmd,...extra},res=>{if(p.run?.weaponChoice){inspect=p.weapon;transferPanel();return}gmPanel();if(res.code)copyText(inviteMessage(res.code),'邀請訊息已複製，貼給朋友即可');else setStatus('已完成　'+state.admin.history[0].desc);burst(point,9)})
 }
 function replay(z,existing=false){
  let i=0;const right=z.raid?portrait(z.b.boss):arm(F.toTravel(z.b.weapon)),left=arm(F.toTravel(z.a.weapon));
@@ -5294,6 +5300,7 @@ function extra(cmd,x,n){
  case 'test':startLab();break;
  case 'leaveLab':if(lab){p=lab;lab=null;shut();home();say('已返回正式營地')}break;
  case 'invite':administer(cmd);break;
+ case 'copyInvite':{const inv=state.admin?.invites[n];if(inv)copyText(inviteMessage(inv.code),'邀請訊息已複製，貼給朋友即可');break}
  case 'revoke':administer(cmd,{code:state.admin.invites[n].code});break;
  case 'boost':case 'threat':administer(cmd,{value:(cmd==='boost'?[1,1.5,2]:[.8,1,1.2])[n]});break;
  case 'notice':administer(cmd,{text:$('#notice').value});break;

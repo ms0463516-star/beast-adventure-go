@@ -1,0 +1,1 @@
+{"name":"todaytrip","version":"1.5.0","private":true,"description":"今天去哪耍 台灣篇 伺服器版（好友團 + GM）","engines":{"node":">=20"},"scripts":{"start":"node server.mjs"}}

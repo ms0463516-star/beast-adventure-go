@@ -252,7 +252,12 @@ const server = http.createServer(async (req, res) => {
     let raw = '';
     req.setEncoding('utf8');
     for await (const c of req) { raw += c; if (raw.length > 65536) throw Error('資料過長'); }
-    const out = handleApi(req.headers['x-post-key'], JSON.parse(raw), ip);
+    const cookieKey = (req.headers.cookie || '').match(/(?:^|;\s*)post_key=([a-f0-9]{64})/)?.[1];
+    const out = handleApi(req.headers['x-post-key'] || cookieKey, JSON.parse(raw), ip);
+    const remember = out.key || (out.me ? (req.headers['x-post-key'] || cookieKey) : null);
+    if (remember && /^[a-f0-9]{64}$/.test(remember)) {
+      res.setHeader('Set-Cookie', `post_key=${remember}; Max-Age=${180*24*3600}; Path=/; HttpOnly; SameSite=Lax; Secure`);
+    }
     res.end(JSON.stringify(out));
   } catch (e) {
     res.statusCode = e.message?.startsWith('進度已') ? 409 : 400;

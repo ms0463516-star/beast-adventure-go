@@ -4564,7 +4564,14 @@ let auth='',room=null,state=null,ready=false,busy=false,lab=null,moves=[],queue=
 let p=F.fresh(),storageOK=true;
 const readLocal=k=>{try{return localStorage.getItem(k)}catch{storageOK=false;return null}};
 const writeLocal=(k,v)=>{try{localStorage.setItem(k,v)}catch{storageOK=false}};
-if(portable)auth=readLocal(keyName)||'';
+const readCookie=()=>{try{return document.cookie.match(/(?:^|;\s*)post_key=([^;]+)/)?.[1]||''}catch{return ''}};
+const saveAuth=v=>{auth=v||'';if(!auth)return;writeLocal(keyName,auth);try{document.cookie='post_key='+auth+'; Max-Age='+(180*24*3600)+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch{}};
+const clearAuth=()=>{auth='';try{localStorage.removeItem(keyName)}catch{}try{document.cookie='post_key=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch{}};
+if(portable){
+ const urlK=new URLSearchParams(location.search).get('k');
+ if(urlK){saveAuth(urlK.trim());const u=new URL(location.href);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
+ else auth=readLocal(keyName)||readCookie()||'';
+}
 const syncMark=()=>{const t=$('#sync');if(t)t.textContent=lab?'試驗中':!storageOK?'未存檔':!net?'單機版':!synced?'重試同步':queue.length?'同步中':'已同步'};
 const setStatus=(s,bad=false)=>{
  if(modal.open){
@@ -4581,7 +4588,7 @@ async function remote(op){
   const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json',...(portable&&auth?{'X-Post-Key':auth}:{})},body:JSON.stringify(op),signal:cont.signal,keepalive:true});
   if(!r.headers.get('content-type')?.includes('application/json'))throw Error('登入逾時，請重新載入');
   const data=await r.json();if(data.error)throw Object.assign(Error(data.error),{status:r.status});
-  if(data.key&&portable){auth=data.key;writeLocal(keyName,auth)}
+  if(portable&&data.key)saveAuth(data.key);else if(portable&&data.me&&auth)saveAuth(auth);
   if(data.join&&ready)throw Error('請重新登入營地');return data
  }finally{clearTimeout(abort)}
 }
@@ -4593,7 +4600,7 @@ function useState(data){
  actor='post12-pending-'+mode+'-'+data.me.no;syncMark()
 }
 function joinForm(message=''){
- popup('login','加入旅行團','<div class="welcome">'+sprite(3)+'<h3>好友專屬旅程</h3><p>向團長索取一次性邀請碼</p></div><label>旅人暱稱<input id="nick" maxlength="10" placeholder="輸入 1～10 個字"></label><label>邀請碼<input id="code" autocapitalize="characters" autocomplete="off" placeholder="12 碼"></label>'+btn('join','加入冒險團','raised wide')+(portable?'<details><summary>已有個人登入碼／GM 登入</summary><input id="key" type="password" placeholder="貼上主機配發的個人登入碼">'+btn('login','登入','plain wide')+'</details>':'')+(portable?'':'<a class="join15" href="/?solo=1" target="_top">先玩訪客版</a>')+(message?'<p class="hint">請確認輸入的登入資訊</p>':''),false);
+ popup('login','加入旅行團','<div class="welcome">'+sprite(3)+'<h3>好友專屬旅程</h3><p>向團長索取一次性邀請碼</p></div><label>旅人暱稱<input id="nick" maxlength="10" placeholder="輸入 1～10 個字"></label><label>邀請碼<input id="code" autocapitalize="characters" autocomplete="off" placeholder="12 碼"></label>'+(portable?'<label>登入通行字<input id="pass" type="password" autocomplete="new-password" placeholder="自己設定，之後登入用（至少 4 字）"></label>':'')+btn('join','加入冒險團','raised wide')+(portable?'<details><summary>已經加入過／GM 登入</summary><label>旅人暱稱<input id="nick2" maxlength="10" placeholder="你的暱稱"></label><label>登入通行字<input id="pass2" type="password" autocomplete="current-password" placeholder="加入時設定的通行字；GM 填 GM_CODE"></label>'+btn('loginPass','用暱稱＋通行字登入','plain wide')+'<label>或貼上個人登入碼<input id="key" type="password" placeholder="個人登入碼／GM_CODE"></label>'+btn('login','用登入碼登入','plain wide')+'</details>':'')+(portable?'':'<a class="join15" href="/?solo=1" target="_top">先玩訪客版</a>')+(message?'<p class="hint">請確認輸入的登入資訊</p>':''),false);
  if(message)setStatus(message,true)
 }
 function readable(e){return /[\u3400-\u9fff]/.test(e.message)?e.message:'連線中斷，請稍後再試'}
@@ -4612,7 +4619,7 @@ async function boot(op={kind:'init'}){
    }
   }
   let data=await remote(op);
-  if(data.join){joinForm();return}
+  if(data.join){if(auth)clearAuth();joinForm();return}
   useState(data);
   if(net){
    const old=JSON.parse(readLocal(actor)||'[]');let dropped=false;
@@ -4627,7 +4634,9 @@ async function boot(op={kind:'init'}){
   screen=p.last?'result':'home';drawScreen();wake();
   if(!storageOK)setStatus('此瀏覽器無法存檔，請留意',true)
  }catch(e){
-  if(portable){auth='';joinForm(readable(e))}
+  if(portable&&(e.status===401||e.status===403)){clearAuth();joinForm(readable(e))}
+  else if(portable&&auth&&op.kind==='init'){popup('login','連線暫停','<p>登入狀態還在，只是暫時連不上伺服器（可能正在喚醒）。</p>'+btn('boot','重新連線','raised wide'),false);setStatus(readable(e),true)}
+  else if(portable){joinForm(readable(e))}
   else if(op.kind==='join')joinForm(readable(e));
   else {popup('login','連線暫停','<p>無法開啟營地，進度尚未變更。</p>'+btn('boot','重新連線','raised wide'),false);setStatus(readable(e),true)}
  }finally{busy=false}
@@ -5106,7 +5115,7 @@ function menu(key){
   line(net?'私人冒險團':'單機存檔',net?all.length+' / 10 人':'此瀏覽器')+itemBar(p)+
   (guest?'<a class="join15" href="https://acorn-post-team-v12.rockygareth8830.chatgpt.site/?team=1" target="_top">登入或用邀請碼加入好友團</a>'+footnote('訪客存檔留在本機，登入會開啟獨立的好友團進度。'):net&&!portable?'<a class="join15" href="/?solo=1" target="_top">切換到本機試玩</a>':'')+
   (state.gm?btn('gm','GM 管理室','raised wide'):'')+
-  (portable?'<details><summary>個人登入碼 • 請勿分享</summary><input readonly value="'+auth+'" onclick="this.select()">'+footnote('換裝置時可用此碼登入。任何人持有此碼都能以你的身分操作。')+'</details>':'')+
+  (portable?'<details><summary>個人登入碼 • 請勿分享</summary><input readonly value="'+auth+'" onclick="this.select()">'+footnote('換裝置時可用此碼登入。任何人持有此碼都能以你的身分操作。')+'<input id="myLink" readonly value="'+location.origin+'/?k='+auth+'" onclick="this.select()">'+btn('copyLink','複製我的專屬登入連結','raised wide')+footnote('把連結存成書籤或加入主畫面，點開就自動登入。連結等同你的帳號，勿分享。')+'<label>設定／更改登入通行字<input id="newPass" type="password" autocomplete="new-password" placeholder="至少 4 字，之後可用暱稱＋通行字登入"></label>'+btn('setPass','儲存通行字','plain wide')+'</details>':'')+
   '<div class="duo">'+btn('guide','遊戲手冊','plain')+btn('refresh',net?'重新同步':'更新紀錄','plain')+'</div>'+
   (net?footnote('以伺服器的最新進度為準。請避免同時在兩台裝置遊玩。'):footnote('單機版和私人連線版分開存檔。要和朋友玩，請用同一個連線版網址。')));break;
  case 'tasks':popup('tasks','每日任務',footnote('今日登入的 5 張一般券已入袋。')+'<div class="ptop"><b>連續簽到 '+m.streak+' 天</b><span>每 7 天加送 10 券</span></div>'+bar((m.streak-1)%7+1,7)+O.tasks.map(([s,k,t,tix,g],i)=>{
@@ -5234,8 +5243,10 @@ function press(ev){
 document.addEventListener('pointerdown',press);
 function extra(cmd,x,n){
  if(cmd==='boot'){boot();return true}
- if(cmd==='join'){auth='';boot({kind:'join',code:$('#code').value,name:$('#nick').value});return true}
- if(cmd==='login'){auth=$('#key').value.trim();boot();return true}
+ if(cmd==='join'){auth='';boot({kind:'join',code:$('#code').value,name:$('#nick').value,pass:$('#pass')?.value||''});return true}
+ if(cmd==='loginPass'){auth='';boot({kind:'login',name:$('#nick2').value,pass:$('#pass2').value});return true}
+ if(cmd==='login'){saveAuth($('#key').value.trim());boot();return true}
+ if(cmd==='copyLink'){const link=location.origin+'/?k='+auth;const done=()=>setStatus('專屬登入連結已複製，存到書籤或主畫面，勿分享給別人');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).then(done).catch(()=>{const i=$('#myLink');i?.select();document.execCommand?.('copy');done()});else{const i=$('#myLink');i?.select();document.execCommand?.('copy');done()}return true}
  if(!ready||busy)return true;
  if(p.run?.weaponChoice&&cmd!=='transfer'&&cmd!=='keepTool'){if(page!=='transfer'){inspect=p.weapon;transferPanel()}return true}
  switch(cmd){
@@ -5264,6 +5275,7 @@ function extra(cmd,x,n){
  case 'pat':if(!reduce)stage.cheer();sfx('win');burst(point,14);break;
  case 'sync':case 'refresh':runPost('init',{},()=>{menu(x||'me');setStatus('進度已更新')});break;
  case 'rename':runPost('rename',{name:$('#nickname').value},()=>{menu('me');setStatus('暱稱已更新')});break;
+ case 'setPass':runPost('setpass',{pass:$('#newPass').value},()=>setStatus('通行字已儲存，之後可用暱稱＋通行字登入'));break;
  case 'diff':chosenDiff=n;routePanel();break;
  case 'drill':if(F.drill(p)){save();home();equipment();sfx('win');setStatus('旅人特訓 Lv.'+p.drill)}break;
  case 'souvenir':runPost('souvenir',{index:n},r=>{menu('event');fly(r)});break;

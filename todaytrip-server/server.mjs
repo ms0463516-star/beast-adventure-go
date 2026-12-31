@@ -177,7 +177,7 @@ function handleApi(key, op, ip) {
 }
 
 /* ---------- 靜態檔：打包單檔優先，否則專案檔 ---------- */
-const distFile = join(root, 'dist', 'index.html');
+const distFile = [join(root, 'dist', 'index.html'), join(root, 'index.html')].find(f => exists(f)) || join(root, 'dist', 'index.html');
 let pageCache = null; // {mtime, body, etag}
 function gamePage() {
   if (!exists(distFile)) return null;
